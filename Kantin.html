@@ -1,0 +1,83 @@
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KantinKu - SMK Al-Muhsinin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f2f7fb;color:#172b4d}
+:root{--blue:#1767b1;--green:#16a34a;--pale:#e7f1ff}
+header{background:linear-gradient(135deg,#1767b1,#12477f);color:white;padding:24px 18px 30px;border-radius:0 0 25px 25px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:25px;font-weight:800}.brand small{display:block;font-size:12px;font-weight:normal;margin-top:4px}
+.cartbtn{border:0;background:white;color:var(--blue);padding:10px 14px;border-radius:12px;font-weight:bold}
+.hero{margin-top:20px;background:#ffffff20;padding:16px;border-radius:17px}.hero h2{margin:0 0 6px}.hero p{margin:0;font-size:14px}
+main{max-width:900px;margin:auto;padding:18px}.section-title{margin:18px 0 12px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+.card{background:white;border-radius<:17px;overflow:hidden;box-shadow:0 4px 14px #15365b12}.card img{width:100%;height:135px;object-fit:cover;background:#dce8f5}.info{padding:12px}.info h3{margin:0 0 6px;font-size:16px}.price{color:var(--green);font-weight:bold;margin-bottom:10px}
+.add{background:var(--blue);color:white;border:0;border-radius:10px;padding:9px;width:100%;font-weight:bold;cursor:pointer}
+.add:hover,.confirm:hover{filter:brightness(.94)}
+.panel{background:white;border-radius:17px;padding:16px;margin-top:22px;box-shadow:0 4px 14px #15365b12}
+.cartrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #e6edf4}.cartrow img{width:70px;height:70px;object-fit:cover;border-radius:12px}.cartrow .details{flex:1}.qty{display:flex;align-items:center;gap:8px}.qty button{border:0;border-radius:8px;padding:5px 10px;background:#e7f1ff;color:var(--blue);font-weight:bold}
+textarea{width:100%;padding:12px;border:1px solid #d5e1ec;border-radius:12px;resize:vertical;margin-top:10px;font:inherit}
+.total{display:flex;justify-content:space-between;font-size:18px;font-weight:bold;margin:16px 0}
+.confirm{width:100%;border:0;border-radius:12px;background:var(--green);color:white;padding:13px;font-weight:bold;font-size:16px;cursor:pointer}
+.status{display:flex;justify-content:space-between;gap:5px;margin:18px 0 8px;text-align:center}.step{flex:1;padding:12px 6px;border-radius:12px;background:#eef2f7;color:#64748b;font-size:13px}.step.active{background:#dcfce7;color:#166534;font-weight:bold}
+footer{text-align:center;color:#60738a;font-size:12px;padding:25px}
+.hidden{display:none}.empty{text-align:center;color:#64748b;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="brand">🍽️ KantinKu<small>SMK Al-Muhsinin</small></div><button class="cartbtn" onclick="showCart()">🛒 Keranjang <span id="cartCount">0</span></button></div>
+  <div class="hero"><h2>Pesan sekarang, lebih mudah!</h2><p>Pesan makanan kantin tanpa antre panjang.</p></div>
+</header>
+<main>
+  <h2 class="section-title">🍴 Menu Kantin</h2>
+  <div class="menu" id="menu"></div>
+  <section class="panel" id="cartPanel">
+    <h2>🛒 Keranjang Pesanan</h2>
+    <div id="cartItems"><div class="empty">Keranjang masih kosong. Yuk pilih menu!</div></div>
+    <label for="note"><b>Catatan khusus (opsional)</b></label>
+    <textarea id="note" rows="2" placeholder="Contoh: seblak tidak terlalu pedas..."></textarea>
+    <div class="total"><span>Total</span><span id="total">Rp0</span></div>
+    <button class="confirm" onclick="confirmOrder()">Konfirmasi Pesanan</button>
+  </section>
+  <section class="panel" id="statusPanel">
+    <h2>📦 Status Pesanan</h2>
+    <p id="statusText">Belum ada pesanan yang dikonfirmasi.</p>
+    <div class="status">
+      <div class="step" id="s0">⏳<br>Menunggu</div>
+      <div class="step" id="s1">👩‍🍳<br>Diproses</div>
+      <div class="step" id="s2">✅<br>Siap diambil</div>
+    </div>
+    <button class="confirm" id="nextStatus" onclick="advanceStatus()" style="display:none">Simulasikan Status Berikutnya</button>
+  </section>
+</main>
+<footer>KantinKu • SMK Al-Muhsinin<br>Pesan makanan kantin sekolah, lebih praktis!</footer>
+<script>
+const menus=[
+ {id:1,name:"Seblak",price:10000,category:"Makanan",img:"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=600&q=80"},
+ {id:2,name:"Gorengan",price:2000,category:"Camilan",img:"https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80"},
+ {id:3,name:"Es Teh",price:3000,category:"Minuman",img:"https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80"},
+ {id:5,name:"Pop Ice",price:5000,category:"Minuman",img:"https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80"},
+];
+let cart={},statusIndex=-1;
+const rupiah=n=>"Rp"+n.toLocaleString("id-ID");
+function renderMenu(){document.getElementById("menu").innerHTML=menus.map(m=>`<article class="card"><img src="${m.img}" alt="${m.name}" onerror="this.src='https://placehold.co/600x400?text=${encodeURIComponent(m.name)}'"><div class="info"><h3>${m.name}</h3><div class="price">${rupiah(m.price)}</div><button class="add" onclick="add(${m.id})">＋ Tambah</button></div></article>`).join("")}
+function add(id){cart[id]=(cart[id]||0)+1;renderCart()}
+function change(id,delta){cart[id]=(cart[id]||0)+delta;if(cart[id]<=0)delete cart[id];renderCart()}
+function renderCart(){
+ let ids=Object.keys(cart),total=0,count=0;
+ document.getElementById("cartItems").innerHTML=ids.length?ids.map(id=>{let m=menus.find(x=>x.id==id),q=cart[id];total+=m.price*q;count+=q;return `<div class="cartrow"><img src="${m.img}" alt="${m.name}"><div class="details"><b>${m.name}</b><div class="price">${rupiah(m.price)}</div><div class="qty"><button onclick="change(${id},-1)">−</button><span>${q}</span><button onclick="change(${id},1)">＋</button></div></div></div>`}).join(""):'<div class="empty">Keranjang masih kosong. Yuk pilih menu!</div>';
+ document.getElementById("total").textContent=rupiah(total);document.getElementById("cartCount").textContent=count;
+}
+function showCart(){document.getElementById("cartPanel").scrollIntoView({behavior:"smooth"})}
+function confirmOrder(){
+ if(!Object.keys(cart).length){alert("Pilih menu terlebih dahulu!");return}
+ statusIndex=0;updateStatus();alert("Pesanan berhasil dikonfirmasi!");document.getElementById("statusPanel").scrollIntoView({behavior:"smooth"});
+}
+function updateStatus(){["s0","s1","s2"].forEach((id,i)=>document.getElementById(id).classList.toggle("active",i===statusIndex));document.getElementById("statusText").textContent=["Pesanan sedang menunggu diterima kantin.","Pesanan sedang diproses oleh kantin.","Pesanan sudah siap diambil di kantin."][statusIndex];document.getElementById("nextStatus").style.display=statusIndex>=0&&statusIndex<2?"block":"none";}
+function advanceStatus(){if(statusIndex<2){statusIndex++;updateStatus();if(statusIndex===2)alert("Pesanan siap diambil!");}}
+renderMenu();renderCart();
+</script>
+</body>
+</html>
